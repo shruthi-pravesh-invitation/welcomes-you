@@ -1,0 +1,5049 @@
+{
+  "_generated": "tools/extract_text.py -- do not hand-edit; re-run the tool",
+  "design": {
+    "w": 1080,
+    "h": 1920
+  },
+  "units": "All *Px values are in the 1080x1920 design space (PSD FontSize * transform scaleY). anchor.x/baselineY are the PSD type origin: x is the alignment anchor, baselineY the first line's baseline.",
+  "notes": [
+    "Every readable string on this invite is live HTML text. Nothing here may be shipped as flattened image type.",
+    "ALWAYS typeset a run at renderSizePx and raise it renderRaisePx above the line's baseline. sizePx/baselineShiftPx are the raw PSD numbers kept for traceability; for superscripts they are NOT what Photoshop drew. renderSizePx = sizePx * superscriptFactors.size (0.583) and renderRaisePx = baselineShiftPx + superscriptFactors.position (0.333) * sizePx. Never add a CSS vertical-align:super on top -- that would scale the glyph twice.",
+    "The four event-scene date-day superscripts verify against the client JPGs to under half a pixel under that model. The two cover \"th\" runs do not: their geometrySource is \"measured:qa/textref\" and the numbers came off qa/textref/cover.jpg. Do not recompute them from sizePx.",
+    "run.fontFeatures must be applied via font-feature-settings. All-caps runs carry \"case\", which is what gives Cormorant its tall lining figures -- without it \"NOVEMBER, 2026\" renders with short old-style figures. text-transform alone is not enough.",
+    "textTransform mirrors Photoshop's All Caps button. `text`/`lines` keep the designer's source casing (\"Hari Family\", \"November, 2026\") so the copy stays editable; `displayText` is what must appear on screen. Apply it with CSS text-transform, never by uppercasing the HTML source.",
+    "Rungkut's lowercase slots hold SMALL-CAP letterforms -- \"Muskan\" renders as a swashed M followed by small caps. Never text-transform:uppercase a Rungkut string; type the source casing exactly as it is in `text`.",
+    "run.ligatures is Photoshop's Ligatures checkbox -- it is OFF on every cover block, so those need font-variant-ligatures:none.",
+    "run.fauxBold is Photoshop's synthetic bold. The supplied families ship a single weight each, so it has to be emulated. It thickens the outline AND widens every advance by about 0.027em -- measured against the client JPGs: cover/venue line 1 renders 429px unstyled vs 458px in the reference (23 gaps -> 0.0275em), last/rsvp 176 vs 181 (0.025em), names/bride-name 327 vs 338 (0.029em). -webkit-text-stroke alone will NOT close the gap because it does not touch advances; pair it with a matching letter-spacing bump and re-measure against qa/textref.",
+    "block.outline is the layer's Photoshop Stroke effect -- the other thing that adds weight without touching advances, and the reason the cover's \"Muskan & Shourya\" is heavier than the same face elsewhere. Apply outline.webkitTextStrokePx as -webkit-text-stroke (already doubled for Photoshop's OUTSIDE position, and already in design px: Photoshop does not scale the effect with the layer's transform). It is null on every layer that carries no Stroke.",
+    "anchor.x is the PSD type origin (the centre for textAlign:center); bboxCenterX differs on the script faces because their swashes overhang asymmetrically -- trust anchor.x, use bbox only for QA."
+  ],
+  "fonts": {
+    "families": {
+      "Rungkut": {
+        "weights": {
+          "400": "assets/fonts/rungkut-400.woff2"
+        },
+        "psdNames": [
+          "Rungkut"
+        ]
+      },
+      "Cormorant Garamond": {
+        "weights": {
+          "400": "assets/fonts/cormorant-garamond-400.woff2",
+          "600": "assets/fonts/cormorant-garamond-600.woff2"
+        },
+        "psdNames": [
+          "CormorantGaramond-Regular",
+          "CormorantGaramond-SemiBold",
+          "CormorantGaramond-Medium -> 400 (substituted)"
+        ]
+      },
+      "Hello Bride": {
+        "weights": {
+          "400": "assets/fonts/hello-bride-400.woff2"
+        },
+        "psdNames": [
+          "HelloBrideScript-Regular"
+        ]
+      }
+    },
+    "map": {
+      "CormorantGaramond-Medium": {
+        "family": "Cormorant Garamond",
+        "weight": 400
+      },
+      "CormorantGaramond-Regular": {
+        "family": "Cormorant Garamond",
+        "weight": 400
+      },
+      "CormorantGaramond-SemiBold": {
+        "family": "Cormorant Garamond",
+        "weight": 600
+      },
+      "HelloBrideScript-Regular": {
+        "family": "Hello Bride",
+        "weight": 400
+      },
+      "Rungkut": {
+        "family": "Rungkut",
+        "weight": 400
+      }
+    },
+    "substitutions": {
+      "CormorantGaramond-Medium": {
+        "usedFamily": "Cormorant Garamond",
+        "usedWeight": 400,
+        "usedFile": "CormorantGaramond-Regular.ttf",
+        "usedBy": [
+          "last/family"
+        ],
+        "evidence": "qa/textref/last.jpg 'HARI FAMILY': median stem width ref 6.0px, Regular 6.0px (+0%), SemiBold 9.0px (+50%); ink coverage ref .193, Regular .221, SemiBold .281; ink width vs 517px PSD bbox: Regular 514 (-0.6%), SemiBold 521 (+0.8%).",
+        "note": "TODO(production): CormorantGaramond-Medium not supplied; using CormorantGaramond-Regular (400)."
+      }
+    },
+    "fauxBoldEmEstimate": 0.027,
+    "stylesheet": "css/fonts.css",
+    "charset": " &(),./0124569:ABCDEFGHIJKLMNOPRSTVWYabcdefghijklmnoprstuvwy|‒–",
+    "subsetCharset": " &'(),./0123456789:ABCDEFGHIJKLMNOPRSTUVWYabcdefghijklmnoprstuvwy|‒–",
+    "licensing": "TODO(production): fonts supplied by the client (~/Downloads/Muskan/Muskan Fonts). Web-embedding licence confirmation is the client's responsibility -- see FONTS.md."
+  },
+  "scenes": {
+    "cover": {
+      "source": "Cover Slide.psd",
+      "blocks": [
+        {
+          "id": "couple-names",
+          "layerName": "Shruthi & Pravesh",
+          "layerPath": "/logo/Shruthi & Pravesh",
+          "visible": true,
+          "text": "Shruthi & Pravesh",
+          "lines": [
+            "Shruthi & Pravesh"
+          ],
+          "fontFamily": "Rungkut",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Rungkut"
+          ],
+          "psdFonts": [
+            "Rungkut"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 74.42,
+          "lineHeightPx": 100.34,
+          "trackingEm": 0.04,
+          "color": "#535514",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": {
+            "sizePx": 1.0,
+            "position": "outside",
+            "color": "#535514",
+            "webkitTextStrokePx": 2.0
+          },
+          "displayText": "Shruthi & Pravesh",
+          "mixed": true,
+          "bbox": [
+            137,
+            163,
+            944,
+            267
+          ],
+          "bboxSize": [
+            807,
+            104
+          ],
+          "anchor": {
+            "x": 557.58,
+            "baselineY": 253.78,
+            "firstLineTopY": 163,
+            "bboxCenterX": 540.5,
+            "centerDeltaX": -17.08
+          },
+          "transformScale": {
+            "x": 1.516508,
+            "y": 1.51509
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Shruthi & Pravesh",
+              "sizePx": 74.42,
+              "lineHeightPx": 100.34,
+              "color": "#535514",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "trackingEm": 0.04,
+              "textTransform": "none",
+              "displayText": "Shruthi & Pravesh",
+              "mixed": true
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Shruthi ",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 74.42,
+              "renderSizePx": 74.42,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 49.12242,
+              "trackingEm": 0.04,
+              "letterSpacingPx": 2.977,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#535514"
+            },
+            {
+              "line": 0,
+              "text": "&",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 79.17,
+              "renderSizePx": 79.17,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 52.25212,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#535514"
+            },
+            {
+              "line": 0,
+              "text": " ",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 96.62,
+              "renderSizePx": 96.62,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 63.77212,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#535514"
+            },
+            {
+              "line": 0,
+              "text": "Pravesh",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 74.42,
+              "renderSizePx": 74.42,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 49.12242,
+              "trackingEm": 0.04,
+              "letterSpacingPx": 2.977,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#535514"
+            }
+          ]
+        },
+        {
+          "id": "date-10",
+          "layerName": "10th November",
+          "layerPath": "/logo/Group 7/Group 8/10th November",
+          "visible": true,
+          "text": "10th\nNovember",
+          "lines": [
+            "10th",
+            "November"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 59.88,
+          "lineHeightPx": 71.86,
+          "trackingEm": 0.0,
+          "color": "#b52645",
+          "textAlign": "center",
+          "textTransform": "mixed",
+          "outline": null,
+          "displayText": "10th\nNOVEMBER",
+          "mixed": true,
+          "bbox": [
+            242,
+            450,
+            467,
+            537
+          ],
+          "bboxSize": [
+            225,
+            87
+          ],
+          "anchor": {
+            "x": 353.93,
+            "baselineY": 495.9,
+            "firstLineTopY": 450,
+            "bboxCenterX": 354.5,
+            "centerDeltaX": 0.57
+          },
+          "transformScale": {
+            "x": 0.779613,
+            "y": 0.778884
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "10th",
+              "sizePx": 59.88,
+              "lineHeightPx": 71.86,
+              "color": "#b52645",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "mixed",
+              "displayText": "10th",
+              "mixed": true,
+              "role": "date-day"
+            },
+            {
+              "index": 1,
+              "text": "November",
+              "sizePx": 32.94,
+              "lineHeightPx": 39.52,
+              "color": "#b52645",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.18,
+              "textTransform": "uppercase",
+              "displayText": "NOVEMBER",
+              "mixed": false,
+              "role": "date-month"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "10",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 59.88,
+              "renderSizePx": 59.88,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.88443,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b52645"
+            },
+            {
+              "line": 0,
+              "text": "th",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 59.88,
+              "renderSizePx": 34.91,
+              "renderRaisePx": 19.94,
+              "psdFontSize": 76.88443,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": true,
+              "fontFeatures": [],
+              "geometrySource": "measured:qa/textref",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b52645"
+            },
+            {
+              "line": 1,
+              "text": "November",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 32.94,
+              "renderSizePx": 32.94,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 42.28643,
+              "trackingEm": 0.18,
+              "letterSpacingPx": 5.929,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": false,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b52645"
+            }
+          ]
+        },
+        {
+          "id": "date-11",
+          "layerName": "11th November",
+          "layerPath": "/logo/Group 7/Group 8/11th November",
+          "visible": true,
+          "text": "11th\nNovember",
+          "lines": [
+            "11th",
+            "November"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 59.88,
+          "lineHeightPx": 71.86,
+          "trackingEm": 0.0,
+          "color": "#b52645",
+          "textAlign": "center",
+          "textTransform": "mixed",
+          "outline": null,
+          "displayText": "11th\nNOVEMBER",
+          "mixed": true,
+          "bbox": [
+            614,
+            450,
+            839,
+            537
+          ],
+          "bboxSize": [
+            225,
+            87
+          ],
+          "anchor": {
+            "x": 725.87,
+            "baselineY": 495.9,
+            "firstLineTopY": 450,
+            "bboxCenterX": 726.5,
+            "centerDeltaX": 0.63
+          },
+          "transformScale": {
+            "x": 0.779613,
+            "y": 0.778884
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "11th",
+              "sizePx": 59.88,
+              "lineHeightPx": 71.86,
+              "color": "#b52645",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "mixed",
+              "displayText": "11th",
+              "mixed": true,
+              "role": "date-day"
+            },
+            {
+              "index": 1,
+              "text": "November",
+              "sizePx": 32.94,
+              "lineHeightPx": 39.52,
+              "color": "#b52645",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.18,
+              "textTransform": "uppercase",
+              "displayText": "NOVEMBER",
+              "mixed": false,
+              "role": "date-month"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "11",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 59.88,
+              "renderSizePx": 59.88,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.88443,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b52645"
+            },
+            {
+              "line": 0,
+              "text": "th",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 59.88,
+              "renderSizePx": 34.91,
+              "renderRaisePx": 19.94,
+              "psdFontSize": 76.88443,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": true,
+              "fontFeatures": [],
+              "geometrySource": "measured:qa/textref",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b52645"
+            },
+            {
+              "line": 1,
+              "text": "November",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 32.94,
+              "renderSizePx": 32.94,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 42.28643,
+              "trackingEm": 0.18,
+              "letterSpacingPx": 5.929,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": false,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b52645"
+            }
+          ]
+        },
+        {
+          "id": "ampersand",
+          "layerName": "&",
+          "layerPath": "/logo/Group 7/Group 8/&",
+          "visible": true,
+          "text": "&",
+          "lines": [
+            "&"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 76.97,
+          "lineHeightPx": 92.37,
+          "trackingEm": 0.0,
+          "color": "#535514",
+          "textAlign": "center",
+          "textTransform": "uppercase",
+          "outline": null,
+          "displayText": "&",
+          "mixed": false,
+          "bbox": [
+            515,
+            469,
+            566,
+            521
+          ],
+          "bboxSize": [
+            51,
+            52
+          ],
+          "anchor": {
+            "x": 537.46,
+            "baselineY": 519.26,
+            "firstLineTopY": 469,
+            "bboxCenterX": 540.5,
+            "centerDeltaX": 3.04
+          },
+          "transformScale": {
+            "x": 1.002076,
+            "y": 1.001139
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "&",
+              "sizePx": 76.97,
+              "lineHeightPx": 92.37,
+              "color": "#535514",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "uppercase",
+              "displayText": "&",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "&",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 76.97,
+              "renderSizePx": 76.97,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.88443,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#535514"
+            }
+          ]
+        },
+        {
+          "id": "venue",
+          "layerName": "Taj Mussoorie Foothills, Dehradun",
+          "layerPath": "/logo/Taj Mussoorie Foothills, Dehradun",
+          "visible": true,
+          "text": "Taj Mussoorie Foothills,\nDehradun",
+          "lines": [
+            "Taj Mussoorie Foothills,",
+            "Dehradun"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 45.83,
+          "lineHeightPx": 55.0,
+          "trackingEm": 0.0,
+          "color": "#b52645",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Taj Mussoorie Foothills,\nDehradun",
+          "mixed": false,
+          "bbox": [
+            311,
+            627,
+            769,
+            717
+          ],
+          "bboxSize": [
+            458,
+            90
+          ],
+          "anchor": {
+            "x": 541.29,
+            "baselineY": 660.66,
+            "firstLineTopY": 627,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": -1.29
+          },
+          "transformScale": {
+            "x": 0.434525,
+            "y": 0.43475
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Taj Mussoorie Foothills,",
+              "sizePx": 45.83,
+              "lineHeightPx": 55.0,
+              "color": "#b52645",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Taj Mussoorie Foothills,",
+              "mixed": false,
+              "role": "venue-name"
+            },
+            {
+              "index": 1,
+              "text": "Dehradun",
+              "sizePx": 45.83,
+              "lineHeightPx": 55.0,
+              "color": "#b52645",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Dehradun",
+              "mixed": false,
+              "role": "venue-name"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Taj Mussoorie Foothills,",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 45.83,
+              "renderSizePx": 45.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 105.42458,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b52645"
+            },
+            {
+              "line": 1,
+              "text": "Dehradun",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 45.83,
+              "renderSizePx": 45.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 105.42458,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b52645"
+            }
+          ]
+        }
+      ]
+    },
+    "names": {
+      "source": "Names.psd",
+      "blocks": [
+        {
+          "id": "invocation",
+          "layerName": "|| Om Shri Ganeshaya Namah || ",
+          "layerPath": "/Names/|| Om Shri Ganeshaya Namah || ",
+          "visible": true,
+          "text": "|| Om Shri Ganeshaya Namah ||",
+          "lines": [
+            "|| Om Shri Ganeshaya Namah ||"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 29.17,
+          "lineHeightPx": 35.0,
+          "trackingEm": 0.0,
+          "color": "#43450e",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "|| Om Shri Ganeshaya Namah ||",
+          "mixed": false,
+          "bbox": [
+            365,
+            152,
+            714,
+            182
+          ],
+          "bboxSize": [
+            349,
+            30
+          ],
+          "anchor": {
+            "x": 539.26,
+            "baselineY": 173.74,
+            "firstLineTopY": 152,
+            "bboxCenterX": 539.5,
+            "centerDeltaX": 0.24
+          },
+          "transformScale": {
+            "x": 0.911449,
+            "y": 0.912747
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "|| Om Shri Ganeshaya Namah ||",
+              "sizePx": 29.17,
+              "lineHeightPx": 35.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "|| Om Shri Ganeshaya Namah ||",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "|| Om Shri Ganeshaya Namah ||",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 29.17,
+              "renderSizePx": 29.17,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 31.95483,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            }
+          ]
+        },
+        {
+          "id": "invite-line",
+          "layerName": "With the blessings of The Almighty, we invite you to grace the ",
+          "layerPath": "/Names/With the blessings of The Almighty, we invite you to grace the ",
+          "visible": true,
+          "text": "With the blessings of The Almighty, we invite you to\ngrace the wedding celebrations of",
+          "lines": [
+            "With the blessings of The Almighty, we invite you to",
+            "grace the wedding celebrations of"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 41.67,
+          "lineHeightPx": 50.0,
+          "trackingEm": 0.0,
+          "color": "#43450e",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "With the blessings of The Almighty, we invite you to\ngrace the wedding celebrations of",
+          "mixed": false,
+          "bbox": [
+            111,
+            230,
+            969,
+            323
+          ],
+          "bboxSize": [
+            858,
+            93
+          ],
+          "anchor": {
+            "x": 540.59,
+            "baselineY": 260.55,
+            "firstLineTopY": 230,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": -0.59
+          },
+          "transformScale": {
+            "x": 0.489402,
+            "y": 0.489656
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "With the blessings of The Almighty, we invite you to",
+              "sizePx": 41.67,
+              "lineHeightPx": 50.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "With the blessings of The Almighty, we invite you to",
+              "mixed": false
+            },
+            {
+              "index": 1,
+              "text": "grace the wedding celebrations of",
+              "sizePx": 41.67,
+              "lineHeightPx": 50.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "grace the wedding celebrations of",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "With the blessings of The Almighty, we invite you to",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 41.67,
+              "renderSizePx": 41.67,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 85.09376,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            },
+            {
+              "line": 1,
+              "text": "grace the wedding celebrations of",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 41.67,
+              "renderSizePx": 41.67,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 85.09376,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            }
+          ]
+        },
+        {
+          "id": "bride-name",
+          "layerName": "Shruthi",
+          "layerPath": "/Names/Shruthi",
+          "visible": true,
+          "text": "Shruthi",
+          "lines": [
+            "Shruthi"
+          ],
+          "fontFamily": "Rungkut",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Rungkut"
+          ],
+          "psdFonts": [
+            "Rungkut"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 75.0,
+          "lineHeightPx": 76.19,
+          "trackingEm": 0.0,
+          "color": "#b13151",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Shruthi",
+          "mixed": false,
+          "bbox": [
+            363,
+            347,
+            701,
+            443
+          ],
+          "bboxSize": [
+            338,
+            96
+          ],
+          "anchor": {
+            "x": 550.26,
+            "baselineY": 439.56,
+            "firstLineTopY": 347,
+            "bboxCenterX": 532.0,
+            "centerDeltaX": -18.26
+          },
+          "transformScale": {
+            "x": 1.015377,
+            "y": 1.015903
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Shruthi",
+              "sizePx": 75.0,
+              "lineHeightPx": 76.19,
+              "color": "#b13151",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Shruthi",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Shruthi",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 75.0,
+              "renderSizePx": 75.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 73.82594,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b13151"
+            }
+          ]
+        },
+        {
+          "id": "bride-parents",
+          "layerName": "D/o Shri Sanjeev Hari & Smt. Anita Hari Grand D/o Late Shri Raj",
+          "layerPath": "/Names/D/o Shri Sanjeev Hari & Smt. Anita Hari Grand D/o Late Shri Raj",
+          "visible": true,
+          "text": "D/o Shri Sanjeev Hari & Smt. Anita Hari\nGrand D/o Late Shri Raj Kumar Hari &\nLate Smt. Kamlesh Hari",
+          "lines": [
+            "D/o Shri Sanjeev Hari & Smt. Anita Hari",
+            "Grand D/o Late Shri Raj Kumar Hari &",
+            "Late Smt. Kamlesh Hari"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 37.5,
+          "lineHeightPx": 45.0,
+          "trackingEm": 0.0,
+          "color": "#43450e",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "D/o Shri Sanjeev Hari & Smt. Anita Hari\nGrand D/o Late Shri Raj Kumar Hari &\nLate Smt. Kamlesh Hari",
+          "mixed": false,
+          "bbox": [
+            237,
+            470,
+            842,
+            589
+          ],
+          "bboxSize": [
+            605,
+            119
+          ],
+          "anchor": {
+            "x": 539.52,
+            "baselineY": 498.3,
+            "firstLineTopY": 470,
+            "bboxCenterX": 539.5,
+            "centerDeltaX": -0.02
+          },
+          "transformScale": {
+            "x": 0.489402,
+            "y": 0.489656
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "D/o Shri Sanjeev Hari & Smt. Anita Hari",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "D/o Shri Sanjeev Hari & Smt. Anita Hari",
+              "mixed": false
+            },
+            {
+              "index": 1,
+              "text": "Grand D/o Late Shri Raj Kumar Hari &",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Grand D/o Late Shri Raj Kumar Hari &",
+              "mixed": false
+            },
+            {
+              "index": 2,
+              "text": "Late Smt. Kamlesh Hari",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Late Smt. Kamlesh Hari",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "D/o Shri Sanjeev Hari & Smt. Anita Hari",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.58438,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            },
+            {
+              "line": 1,
+              "text": "Grand D/o Late Shri Raj Kumar Hari &",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.58438,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            },
+            {
+              "line": 2,
+              "text": "Late Smt. Kamlesh Hari",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.58438,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            }
+          ]
+        },
+        {
+          "id": "ampersand",
+          "layerName": "&",
+          "layerPath": "/Names/&",
+          "visible": true,
+          "text": "&",
+          "lines": [
+            "&"
+          ],
+          "fontFamily": "Rungkut",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Rungkut"
+          ],
+          "psdFonts": [
+            "Rungkut"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 75.0,
+          "lineHeightPx": 76.19,
+          "trackingEm": 0.0,
+          "color": "#b13151",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "&",
+          "mixed": false,
+          "bbox": [
+            517,
+            644,
+            561,
+            696
+          ],
+          "bboxSize": [
+            44,
+            52
+          ],
+          "anchor": {
+            "x": 538.95,
+            "baselineY": 711.77,
+            "firstLineTopY": 644,
+            "bboxCenterX": 539.0,
+            "centerDeltaX": 0.05
+          },
+          "transformScale": {
+            "x": 1.015377,
+            "y": 1.015903
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "&",
+              "sizePx": 75.0,
+              "lineHeightPx": 76.19,
+              "color": "#b13151",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "&",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "&",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 75.0,
+              "renderSizePx": 75.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 73.82594,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b13151"
+            }
+          ]
+        },
+        {
+          "id": "groom-name",
+          "layerName": "Pravesh",
+          "layerPath": "/Names/Pravesh",
+          "visible": true,
+          "text": "Pravesh",
+          "lines": [
+            "Pravesh"
+          ],
+          "fontFamily": "Rungkut",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Rungkut"
+          ],
+          "psdFonts": [
+            "Rungkut"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 75.0,
+          "lineHeightPx": 76.19,
+          "trackingEm": 0.0,
+          "color": "#b13151",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Pravesh",
+          "mixed": false,
+          "bbox": [
+            366,
+            750,
+            723,
+            839
+          ],
+          "bboxSize": [
+            357,
+            89
+          ],
+          "anchor": {
+            "x": 554.75,
+            "baselineY": 824.96,
+            "firstLineTopY": 750,
+            "bboxCenterX": 544.5,
+            "centerDeltaX": -10.25
+          },
+          "transformScale": {
+            "x": 1.015377,
+            "y": 1.015903
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Pravesh",
+              "sizePx": 75.0,
+              "lineHeightPx": 76.19,
+              "color": "#b13151",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Pravesh",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Pravesh",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 75.0,
+              "renderSizePx": 75.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 73.82594,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#b13151"
+            }
+          ]
+        },
+        {
+          "id": "groom-parents",
+          "layerName": "S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi Grand S/o Shr",
+          "layerPath": "/Names/S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi Grand S/o Shr",
+          "visible": true,
+          "text": "S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi\nGrand S/o Shri T.K Singhi & Smt. Manju Singhi",
+          "lines": [
+            "S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi",
+            "Grand S/o Shri T.K Singhi & Smt. Manju Singhi"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 37.5,
+          "lineHeightPx": 45.0,
+          "trackingEm": 0.0,
+          "color": "#43450e",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi\nGrand S/o Shri T.K Singhi & Smt. Manju Singhi",
+          "mixed": false,
+          "bbox": [
+            173,
+            879,
+            907,
+            963
+          ],
+          "bboxSize": [
+            734,
+            84
+          ],
+          "anchor": {
+            "x": 538.88,
+            "baselineY": 906.71,
+            "firstLineTopY": 879,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 1.12
+          },
+          "transformScale": {
+            "x": 0.489402,
+            "y": 0.489656
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi",
+              "mixed": false
+            },
+            {
+              "index": 1,
+              "text": "Grand S/o Shri T.K Singhi & Smt. Manju Singhi",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#43450e",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Grand S/o Shri T.K Singhi & Smt. Manju Singhi",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "S/o Late Shri Sanjay Singhi & Smt. Vineeta Singhi",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.58438,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            },
+            {
+              "line": 1,
+              "text": "Grand S/o Shri T.K Singhi & Smt. Manju Singhi",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 76.58438,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#43450e"
+            }
+          ]
+        }
+      ]
+    },
+    "mayra-mehendi": {
+      "source": "Mayra & Mehendi.psd",
+      "blocks": [
+        {
+          "id": "date-day",
+          "layerName": "10th",
+          "layerPath": "/text/10th",
+          "visible": true,
+          "text": "10th",
+          "lines": [
+            "10th"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 93.46,
+          "lineHeightPx": 112.15,
+          "trackingEm": 0.0,
+          "color": "#566133",
+          "textAlign": "center",
+          "textTransform": "mixed",
+          "outline": null,
+          "displayText": "10th",
+          "mixed": true,
+          "bbox": [
+            486,
+            132,
+            594,
+            205
+          ],
+          "bboxSize": [
+            108,
+            73
+          ],
+          "anchor": {
+            "x": 538.41,
+            "baselineY": 203.27,
+            "firstLineTopY": 132,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 1.59
+          },
+          "transformScale": {
+            "x": 0.803705,
+            "y": 0.802906
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "10th",
+              "sizePx": 93.46,
+              "lineHeightPx": 112.15,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "mixed",
+              "displayText": "10th",
+              "mixed": true
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "10",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 93.46,
+              "renderSizePx": 93.46,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 116.40147,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": "th",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 58.56,
+              "renderSizePx": 34.14,
+              "renderRaisePx": 46.12,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 26.619,
+              "superscript": true,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            }
+          ]
+        },
+        {
+          "id": "date-month",
+          "layerName": "November, 2026",
+          "layerPath": "/text/November, 2026",
+          "visible": true,
+          "text": "November, 2026",
+          "lines": [
+            "November, 2026"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 45.83,
+          "lineHeightPx": 55.0,
+          "trackingEm": 0.06,
+          "color": "#566133",
+          "textAlign": "center",
+          "textTransform": "uppercase",
+          "outline": null,
+          "displayText": "NOVEMBER, 2026",
+          "mixed": false,
+          "bbox": [
+            345,
+            247,
+            735,
+            286
+          ],
+          "bboxSize": [
+            390,
+            39
+          ],
+          "anchor": {
+            "x": 538.8,
+            "baselineY": 276.56,
+            "firstLineTopY": 247,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 1.2
+          },
+          "transformScale": {
+            "x": 0.62901,
+            "y": 0.628385
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "November, 2026",
+              "sizePx": 45.83,
+              "lineHeightPx": 55.0,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.06,
+              "textTransform": "uppercase",
+              "displayText": "NOVEMBER, 2026",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "November, 2026",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 45.83,
+              "renderSizePx": 45.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.06,
+              "letterSpacingPx": 2.75,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            }
+          ]
+        },
+        {
+          "id": "event-title",
+          "layerName": "Mayra & Mehendi",
+          "layerPath": "/text/Mayra & Mehendi",
+          "visible": true,
+          "text": "Mayra & Mehendi",
+          "lines": [
+            "Mayra & Mehendi"
+          ],
+          "fontFamily": "Hello Bride",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Hello Bride"
+          ],
+          "psdFonts": [
+            "HelloBrideScript-Regular"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 95.83,
+          "lineHeightPx": 115.0,
+          "trackingEm": 0.0,
+          "color": "#a63350",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Mayra & Mehendi",
+          "mixed": false,
+          "bbox": [
+            238,
+            319,
+            842,
+            426
+          ],
+          "bboxSize": [
+            604,
+            107
+          ],
+          "anchor": {
+            "x": 542.1,
+            "baselineY": 393.26,
+            "firstLineTopY": 319,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": -2.1
+          },
+          "transformScale": {
+            "x": 0.979343,
+            "y": 0.979434
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Mayra & Mehendi",
+              "sizePx": 95.83,
+              "lineHeightPx": 115.0,
+              "color": "#a63350",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Mayra & Mehendi",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Mayra & Mehendi",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "psdFont": "HelloBrideScript-Regular",
+              "sizePx": 95.83,
+              "renderSizePx": 95.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 97.84561,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#a63350"
+            }
+          ]
+        },
+        {
+          "id": "times",
+          "layerName": "11:00 AM Onwards Followed by Lunch",
+          "layerPath": "/text/11:00 AM Onwards Followed by Lunch",
+          "visible": true,
+          "text": "11:00 AM Onwards\nFollowed by Lunch",
+          "lines": [
+            "11:00 AM Onwards",
+            "Followed by Lunch"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 50.0,
+          "lineHeightPx": 60.0,
+          "trackingEm": 0.0,
+          "color": "#566133",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "11:00 AM Onwards\nFollowed by Lunch",
+          "mixed": true,
+          "bbox": [
+            352,
+            455,
+            728,
+            561
+          ],
+          "bboxSize": [
+            376,
+            106
+          ],
+          "anchor": {
+            "x": 540.14,
+            "baselineY": 491.9,
+            "firstLineTopY": 455,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": -0.14
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "11:00 AM Onwards",
+              "sizePx": 50.0,
+              "lineHeightPx": 60.0,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "11:00 AM Onwards",
+              "mixed": true,
+              "role": "time"
+            },
+            {
+              "index": 1,
+              "text": "Followed by Lunch",
+              "sizePx": 37.5,
+              "lineHeightPx": 58.33,
+              "color": "#a63350",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Followed by Lunch",
+              "mixed": false,
+              "role": "time-note"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "11",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": ":",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": "00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": " AM Onwards",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 1,
+              "text": "Followed by Lunch",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#a63350"
+            }
+          ]
+        },
+        {
+          "id": "venue",
+          "layerName": "Venue The Woods Lawn",
+          "layerPath": "/text/Venue The Woods Lawn",
+          "visible": true,
+          "text": "Venue\nThe Woods Lawn",
+          "lines": [
+            "Venue",
+            "The Woods Lawn"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 37.5,
+          "lineHeightPx": 45.0,
+          "trackingEm": 0.0,
+          "color": "#566133",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Venue\nThe Woods Lawn",
+          "mixed": true,
+          "bbox": [
+            373,
+            597,
+            708,
+            682
+          ],
+          "bboxSize": [
+            335,
+            85
+          ],
+          "anchor": {
+            "x": 539.65,
+            "baselineY": 621.06,
+            "firstLineTopY": 597,
+            "bboxCenterX": 540.5,
+            "centerDeltaX": 0.85
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Venue",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Venue",
+              "mixed": false,
+              "role": "venue-label"
+            },
+            {
+              "index": 1,
+              "text": "The Woods Lawn",
+              "sizePx": 50.0,
+              "lineHeightPx": 60.0,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "The Woods Lawn",
+              "mixed": false,
+              "role": "venue-name"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Venue",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 1,
+              "text": "The Woods Lawn",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            }
+          ]
+        },
+        {
+          "id": "dress-code",
+          "layerName": "Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair (Leheriya",
+          "layerPath": "/text/Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair (Leheriya",
+          "visible": true,
+          "text": "Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair\n(Leheriya, Bandhani, Mirror Work)",
+          "lines": [
+            "Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair",
+            "(Leheriya, Bandhani, Mirror Work)"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 37.5,
+          "lineHeightPx": 45.0,
+          "trackingEm": 0.0,
+          "color": "#a63350",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair\n(Leheriya, Bandhani, Mirror Work)",
+          "mixed": false,
+          "bbox": [
+            146,
+            717,
+            935,
+            801
+          ],
+          "bboxSize": [
+            789,
+            84
+          ],
+          "anchor": {
+            "x": 540.14,
+            "baselineY": 744.9,
+            "firstLineTopY": 717,
+            "bboxCenterX": 540.5,
+            "centerDeltaX": 0.36
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#a63350",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair",
+              "mixed": false
+            },
+            {
+              "index": 1,
+              "text": "(Leheriya, Bandhani, Mirror Work)",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#a63350",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "(Leheriya, Bandhani, Mirror Work)",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Dress Code: Royal Ethnic ‒ Rajasthani / Punjabi Flair",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#a63350"
+            },
+            {
+              "line": 1,
+              "text": "(Leheriya, Bandhani, Mirror Work)",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#a63350"
+            }
+          ]
+        }
+      ]
+    },
+    "cocktail": {
+      "source": "Cocktail.psd",
+      "blocks": [
+        {
+          "id": "date-day",
+          "layerName": "10th",
+          "layerPath": "/text/10th",
+          "visible": true,
+          "text": "10th",
+          "lines": [
+            "10th"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 93.46,
+          "lineHeightPx": 112.15,
+          "trackingEm": 0.0,
+          "color": "#ffffff",
+          "textAlign": "center",
+          "textTransform": "mixed",
+          "outline": null,
+          "displayText": "10th",
+          "mixed": true,
+          "bbox": [
+            318,
+            517,
+            426,
+            590
+          ],
+          "bboxSize": [
+            108,
+            73
+          ],
+          "anchor": {
+            "x": 370.41,
+            "baselineY": 588.27,
+            "firstLineTopY": 517,
+            "bboxCenterX": 372.0,
+            "centerDeltaX": 1.59
+          },
+          "transformScale": {
+            "x": 0.803705,
+            "y": 0.802906
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "10th",
+              "sizePx": 93.46,
+              "lineHeightPx": 112.15,
+              "color": "#ffffff",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "mixed",
+              "displayText": "10th",
+              "mixed": true
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "10",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 93.46,
+              "renderSizePx": 93.46,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 116.40147,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            },
+            {
+              "line": 0,
+              "text": "th",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 58.56,
+              "renderSizePx": 34.14,
+              "renderRaisePx": 46.12,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 26.619,
+              "superscript": true,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            }
+          ]
+        },
+        {
+          "id": "date-month",
+          "layerName": "November, 2026",
+          "layerPath": "/text/November, 2026",
+          "visible": true,
+          "text": "November, 2026",
+          "lines": [
+            "November, 2026"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 45.83,
+          "lineHeightPx": 55.0,
+          "trackingEm": 0.06,
+          "color": "#ffffff",
+          "textAlign": "center",
+          "textTransform": "uppercase",
+          "outline": null,
+          "displayText": "NOVEMBER, 2026",
+          "mixed": false,
+          "bbox": [
+            178,
+            632,
+            568,
+            671
+          ],
+          "bboxSize": [
+            390,
+            39
+          ],
+          "anchor": {
+            "x": 371.8,
+            "baselineY": 661.56,
+            "firstLineTopY": 632,
+            "bboxCenterX": 373.0,
+            "centerDeltaX": 1.2
+          },
+          "transformScale": {
+            "x": 0.62901,
+            "y": 0.628385
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "November, 2026",
+              "sizePx": 45.83,
+              "lineHeightPx": 55.0,
+              "color": "#ffffff",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.06,
+              "textTransform": "uppercase",
+              "displayText": "NOVEMBER, 2026",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "November, 2026",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 45.83,
+              "renderSizePx": 45.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.06,
+              "letterSpacingPx": 2.75,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            }
+          ]
+        },
+        {
+          "id": "event-title",
+          "layerName": "Sagan & Cocktail",
+          "layerPath": "/text/Sagan & Cocktail",
+          "visible": true,
+          "text": "Sagan & Cocktail",
+          "lines": [
+            "Sagan & Cocktail"
+          ],
+          "fontFamily": "Hello Bride",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Hello Bride"
+          ],
+          "psdFonts": [
+            "HelloBrideScript-Regular"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 95.83,
+          "lineHeightPx": 115.0,
+          "trackingEm": 0.0,
+          "color": "#ffeebf",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Sagan & Cocktail",
+          "mixed": false,
+          "bbox": [
+            75,
+            700,
+            670,
+            811
+          ],
+          "bboxSize": [
+            595,
+            111
+          ],
+          "anchor": {
+            "x": 373.1,
+            "baselineY": 777.26,
+            "firstLineTopY": 700,
+            "bboxCenterX": 372.5,
+            "centerDeltaX": -0.6
+          },
+          "transformScale": {
+            "x": 0.979343,
+            "y": 0.979434
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Sagan & Cocktail",
+              "sizePx": 95.83,
+              "lineHeightPx": 115.0,
+              "color": "#ffeebf",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Sagan & Cocktail",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Sagan & Cocktail",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "psdFont": "HelloBrideScript-Regular",
+              "sizePx": 95.83,
+              "renderSizePx": 95.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 97.84561,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffeebf"
+            }
+          ]
+        },
+        {
+          "id": "times",
+          "layerName": "6:00 PM Onwards Followed by Dinner",
+          "layerPath": "/text/6:00 PM Onwards Followed by Dinner",
+          "visible": true,
+          "text": "6:00 PM Onwards\nFollowed by Dinner",
+          "lines": [
+            "6:00 PM Onwards",
+            "Followed by Dinner"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 50.0,
+          "lineHeightPx": 60.0,
+          "trackingEm": 0.0,
+          "color": "#ffffff",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "6:00 PM Onwards\nFollowed by Dinner",
+          "mixed": true,
+          "bbox": [
+            195,
+            840,
+            549,
+            946
+          ],
+          "bboxSize": [
+            354,
+            106
+          ],
+          "anchor": {
+            "x": 372.14,
+            "baselineY": 876.9,
+            "firstLineTopY": 840,
+            "bboxCenterX": 372.0,
+            "centerDeltaX": -0.14
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "6:00 PM Onwards",
+              "sizePx": 50.0,
+              "lineHeightPx": 60.0,
+              "color": "#ffffff",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "6:00 PM Onwards",
+              "mixed": true,
+              "role": "time"
+            },
+            {
+              "index": 1,
+              "text": "Followed by Dinner",
+              "sizePx": 37.5,
+              "lineHeightPx": 58.33,
+              "color": "#ffeebf",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Followed by Dinner",
+              "mixed": false,
+              "role": "time-note"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "6",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            },
+            {
+              "line": 0,
+              "text": ":",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            },
+            {
+              "line": 0,
+              "text": "00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            },
+            {
+              "line": 0,
+              "text": " PM Onwards",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            },
+            {
+              "line": 1,
+              "text": "Followed by Dinner",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffeebf"
+            }
+          ]
+        },
+        {
+          "id": "venue",
+          "layerName": "Venue Monal Ballroom",
+          "layerPath": "/text/Venue Monal Ballroom",
+          "visible": true,
+          "text": "Venue\nMonal Ballroom",
+          "lines": [
+            "Venue",
+            "Monal Ballroom"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 37.5,
+          "lineHeightPx": 45.0,
+          "trackingEm": 0.0,
+          "color": "#ffffff",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Venue\nMonal Ballroom",
+          "mixed": true,
+          "bbox": [
+            213,
+            982,
+            533,
+            1067
+          ],
+          "bboxSize": [
+            320,
+            85
+          ],
+          "anchor": {
+            "x": 372.65,
+            "baselineY": 1006.06,
+            "firstLineTopY": 982,
+            "bboxCenterX": 373.0,
+            "centerDeltaX": 0.35
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Venue",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#ffffff",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Venue",
+              "mixed": false,
+              "role": "venue-label"
+            },
+            {
+              "index": 1,
+              "text": "Monal Ballroom",
+              "sizePx": 50.0,
+              "lineHeightPx": 60.0,
+              "color": "#ffffff",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Monal Ballroom",
+              "mixed": false,
+              "role": "venue-name"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Venue",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            },
+            {
+              "line": 1,
+              "text": "Monal Ballroom",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffffff"
+            }
+          ]
+        },
+        {
+          "id": "dress-code",
+          "layerName": "Dress Code: Glam & Glitter",
+          "layerPath": "/text/Dress Code: Glam & Glitter",
+          "visible": true,
+          "text": "Dress Code: Glam & Glitter",
+          "lines": [
+            "Dress Code: Glam & Glitter"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 41.67,
+          "lineHeightPx": 50.0,
+          "trackingEm": 0.0,
+          "color": "#ffeebf",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Dress Code: Glam & Glitter",
+          "mixed": false,
+          "bbox": [
+            144,
+            1099,
+            601,
+            1131
+          ],
+          "bboxSize": [
+            457,
+            32
+          ],
+          "anchor": {
+            "x": 372.14,
+            "baselineY": 1129.9,
+            "firstLineTopY": 1099,
+            "bboxCenterX": 372.5,
+            "centerDeltaX": 0.36
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Dress Code: Glam & Glitter",
+              "sizePx": 41.67,
+              "lineHeightPx": 50.0,
+              "color": "#ffeebf",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Dress Code: Glam & Glitter",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Dress Code: Glam & Glitter",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 41.67,
+              "renderSizePx": 41.67,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 39.57044,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#ffeebf"
+            }
+          ]
+        }
+      ]
+    },
+    "haldi": {
+      "source": "Haldi.psd",
+      "blocks": [
+        {
+          "id": "date-day",
+          "layerName": "11th",
+          "layerPath": "/text/11th",
+          "visible": true,
+          "text": "11th",
+          "lines": [
+            "11th"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 93.46,
+          "lineHeightPx": 112.15,
+          "trackingEm": 0.0,
+          "color": "#475224",
+          "textAlign": "center",
+          "textTransform": "mixed",
+          "outline": null,
+          "displayText": "11th",
+          "mixed": true,
+          "bbox": [
+            491,
+            350,
+            589,
+            421
+          ],
+          "bboxSize": [
+            98,
+            71
+          ],
+          "anchor": {
+            "x": 538.41,
+            "baselineY": 421.27,
+            "firstLineTopY": 350,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 1.59
+          },
+          "transformScale": {
+            "x": 0.803705,
+            "y": 0.802906
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "11th",
+              "sizePx": 93.46,
+              "lineHeightPx": 112.15,
+              "color": "#475224",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "mixed",
+              "displayText": "11th",
+              "mixed": true
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "11",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 93.46,
+              "renderSizePx": 93.46,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 116.40147,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 0,
+              "text": "th",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 58.56,
+              "renderSizePx": 34.14,
+              "renderRaisePx": 46.12,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 26.619,
+              "superscript": true,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            }
+          ]
+        },
+        {
+          "id": "date-month",
+          "layerName": "November, 2026",
+          "layerPath": "/text/November, 2026",
+          "visible": true,
+          "text": "November, 2026",
+          "lines": [
+            "November, 2026"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 45.83,
+          "lineHeightPx": 55.0,
+          "trackingEm": 0.06,
+          "color": "#475224",
+          "textAlign": "center",
+          "textTransform": "uppercase",
+          "outline": null,
+          "displayText": "NOVEMBER, 2026",
+          "mixed": false,
+          "bbox": [
+            345,
+            466,
+            735,
+            505
+          ],
+          "bboxSize": [
+            390,
+            39
+          ],
+          "anchor": {
+            "x": 538.8,
+            "baselineY": 495.56,
+            "firstLineTopY": 466,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 1.2
+          },
+          "transformScale": {
+            "x": 0.62901,
+            "y": 0.628385
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "November, 2026",
+              "sizePx": 45.83,
+              "lineHeightPx": 55.0,
+              "color": "#475224",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.06,
+              "textTransform": "uppercase",
+              "displayText": "NOVEMBER, 2026",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "November, 2026",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 45.83,
+              "renderSizePx": 45.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.06,
+              "letterSpacingPx": 2.75,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            }
+          ]
+        },
+        {
+          "id": "event-title",
+          "layerName": "Haldi & Chooda Ceremony",
+          "layerPath": "/text/Haldi & Chooda Ceremony",
+          "visible": true,
+          "text": "Haldi & Chooda Ceremony",
+          "lines": [
+            "Haldi & Chooda Ceremony"
+          ],
+          "fontFamily": "Hello Bride",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Hello Bride"
+          ],
+          "psdFonts": [
+            "HelloBrideScript-Regular"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 95.83,
+          "lineHeightPx": 115.0,
+          "trackingEm": 0.0,
+          "color": "#b53050",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Haldi & Chooda Ceremony",
+          "mixed": false,
+          "bbox": [
+            140,
+            540,
+            941,
+            648
+          ],
+          "bboxSize": [
+            801,
+            108
+          ],
+          "anchor": {
+            "x": 550.1,
+            "baselineY": 615.26,
+            "firstLineTopY": 540,
+            "bboxCenterX": 540.5,
+            "centerDeltaX": -9.6
+          },
+          "transformScale": {
+            "x": 0.979343,
+            "y": 0.979434
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Haldi & Chooda Ceremony",
+              "sizePx": 95.83,
+              "lineHeightPx": 115.0,
+              "color": "#b53050",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Haldi & Chooda Ceremony",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Haldi & Chooda Ceremony",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "psdFont": "HelloBrideScript-Regular",
+              "sizePx": 95.83,
+              "renderSizePx": 95.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 97.84561,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b53050"
+            }
+          ]
+        },
+        {
+          "id": "times",
+          "layerName": "Choodha – 9:00 AM The Deck ‒ Pool Side Haldi – 9:45 AM The Deck",
+          "layerPath": "/text/Choodha – 9:00 AM The Deck ‒ Pool Side Haldi – 9:45 AM The Deck",
+          "visible": true,
+          "text": "Choodha – 9:00 AM\nThe Deck ‒ Pool Side\nHaldi – 9:45 AM\nThe Deck & Vista Restaurant",
+          "lines": [
+            "Choodha – 9:00 AM",
+            "The Deck ‒ Pool Side",
+            "Haldi – 9:45 AM",
+            "The Deck & Vista Restaurant"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 50.0,
+          "lineHeightPx": 60.0,
+          "trackingEm": 0.0,
+          "color": "#475224",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Choodha – 9:00 AM\nThe Deck ‒ Pool Side\nHaldi – 9:45 AM\nThe Deck & Vista Restaurant",
+          "mixed": true,
+          "bbox": [
+            326,
+            674,
+            754,
+            877
+          ],
+          "bboxSize": [
+            428,
+            203
+          ],
+          "anchor": {
+            "x": 539.14,
+            "baselineY": 710.9,
+            "firstLineTopY": 674,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 0.86
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Choodha – 9:00 AM",
+              "sizePx": 50.0,
+              "lineHeightPx": 60.0,
+              "color": "#475224",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Choodha – 9:00 AM",
+              "mixed": true,
+              "role": "time"
+            },
+            {
+              "index": 1,
+              "text": "The Deck ‒ Pool Side",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#b53050",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "The Deck ‒ Pool Side",
+              "mixed": false,
+              "role": "venue-name"
+            },
+            {
+              "index": 2,
+              "text": "Haldi – 9:45 AM",
+              "sizePx": 50.0,
+              "lineHeightPx": 75.0,
+              "color": "#475224",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Haldi – 9:45 AM",
+              "mixed": true,
+              "role": "time"
+            },
+            {
+              "index": 3,
+              "text": "The Deck & Vista Restaurant",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#b53050",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "The Deck & Vista Restaurant",
+              "mixed": false,
+              "role": "venue-name"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Choodha – ",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 0,
+              "text": "9",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 0,
+              "text": ":",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 0,
+              "text": "00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 0,
+              "text": " AM",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 1,
+              "text": "The Deck ‒ Pool Side",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b53050"
+            },
+            {
+              "line": 2,
+              "text": "Haldi – ",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 2,
+              "text": "9",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 2,
+              "text": ":",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 2,
+              "text": "45",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 2,
+              "text": " AM",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#475224"
+            },
+            {
+              "line": 3,
+              "text": "The Deck & Vista Restaurant",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b53050"
+            }
+          ]
+        },
+        {
+          "id": "dress-code",
+          "layerName": "Dress Code: Sage Green & Powder Pink",
+          "layerPath": "/text/Dress Code: Sage Green & Powder Pink",
+          "visible": true,
+          "text": "Dress Code: Sage Green & Powder Pink",
+          "lines": [
+            "Dress Code: Sage Green & Powder Pink"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 41.67,
+          "lineHeightPx": 50.0,
+          "trackingEm": 0.0,
+          "color": "#b53050",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Dress Code: Sage Green & Powder Pink",
+          "mixed": false,
+          "bbox": [
+            215,
+            933,
+            865,
+            976
+          ],
+          "bboxSize": [
+            650,
+            43
+          ],
+          "anchor": {
+            "x": 539.14,
+            "baselineY": 963.9,
+            "firstLineTopY": 933,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 0.86
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Dress Code: Sage Green & Powder Pink",
+              "sizePx": 41.67,
+              "lineHeightPx": 50.0,
+              "color": "#b53050",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Dress Code: Sage Green & Powder Pink",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Dress Code: Sage Green & Powder Pink",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 41.67,
+              "renderSizePx": 41.67,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 39.57044,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b53050"
+            }
+          ]
+        }
+      ]
+    },
+    "wedding": {
+      "source": "Wedding.psd",
+      "blocks": [
+        {
+          "id": "date-day",
+          "layerName": "11th",
+          "layerPath": "/text/11th",
+          "visible": true,
+          "text": "11th",
+          "lines": [
+            "11th"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 93.46,
+          "lineHeightPx": 112.15,
+          "trackingEm": 0.0,
+          "color": "#566133",
+          "textAlign": "center",
+          "textTransform": "mixed",
+          "outline": null,
+          "displayText": "11th",
+          "mixed": true,
+          "bbox": [
+            491,
+            233,
+            589,
+            304
+          ],
+          "bboxSize": [
+            98,
+            71
+          ],
+          "anchor": {
+            "x": 538.41,
+            "baselineY": 304.27,
+            "firstLineTopY": 233,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 1.59
+          },
+          "transformScale": {
+            "x": 0.803705,
+            "y": 0.802906
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "11th",
+              "sizePx": 93.46,
+              "lineHeightPx": 112.15,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "mixed",
+              "displayText": "11th",
+              "mixed": true
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "11",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 93.46,
+              "renderSizePx": 93.46,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 116.40147,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": "th",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 58.56,
+              "renderSizePx": 34.14,
+              "renderRaisePx": 46.12,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 26.619,
+              "superscript": true,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            }
+          ]
+        },
+        {
+          "id": "date-month",
+          "layerName": "November, 2026",
+          "layerPath": "/text/November, 2026",
+          "visible": true,
+          "text": "November, 2026",
+          "lines": [
+            "November, 2026"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 45.83,
+          "lineHeightPx": 55.0,
+          "trackingEm": 0.06,
+          "color": "#566133",
+          "textAlign": "center",
+          "textTransform": "uppercase",
+          "outline": null,
+          "displayText": "NOVEMBER, 2026",
+          "mixed": false,
+          "bbox": [
+            345,
+            349,
+            735,
+            388
+          ],
+          "bboxSize": [
+            390,
+            39
+          ],
+          "anchor": {
+            "x": 538.8,
+            "baselineY": 378.56,
+            "firstLineTopY": 349,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": 1.2
+          },
+          "transformScale": {
+            "x": 0.62901,
+            "y": 0.628385
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "November, 2026",
+              "sizePx": 45.83,
+              "lineHeightPx": 55.0,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.06,
+              "textTransform": "uppercase",
+              "displayText": "NOVEMBER, 2026",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "November, 2026",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 45.83,
+              "renderSizePx": 45.83,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 72.93835,
+              "trackingEm": 0.06,
+              "letterSpacingPx": 2.75,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            }
+          ]
+        },
+        {
+          "id": "event-title",
+          "layerName": "Wedding Ceremony",
+          "layerPath": "/text/Wedding Ceremony",
+          "visible": true,
+          "text": "Wedding Ceremony",
+          "lines": [
+            "Wedding Ceremony"
+          ],
+          "fontFamily": "Hello Bride",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Hello Bride"
+          ],
+          "psdFonts": [
+            "HelloBrideScript-Regular"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 95.24,
+          "lineHeightPx": 114.29,
+          "trackingEm": 0.0,
+          "color": "#b54863",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Wedding Ceremony",
+          "mixed": false,
+          "bbox": [
+            265,
+            408,
+            814,
+            528
+          ],
+          "bboxSize": [
+            549,
+            120
+          ],
+          "anchor": {
+            "x": 546.1,
+            "baselineY": 494.26,
+            "firstLineTopY": 408,
+            "bboxCenterX": 539.5,
+            "centerDeltaX": -6.6
+          },
+          "transformScale": {
+            "x": 0.979343,
+            "y": 0.979434
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Wedding Ceremony",
+              "sizePx": 95.24,
+              "lineHeightPx": 114.29,
+              "color": "#b54863",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Wedding Ceremony",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Wedding Ceremony",
+              "fontFamily": "Hello Bride",
+              "fontWeight": 400,
+              "psdFont": "HelloBrideScript-Regular",
+              "sizePx": 95.24,
+              "renderSizePx": 95.24,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 97.24441,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b54863"
+            }
+          ]
+        },
+        {
+          "id": "times",
+          "layerName": "Jaimala – 5:00 PM The Pines Pheras – 6:00 PM Followed by Dinner",
+          "layerPath": "/text/Jaimala – 5:00 PM The Pines Pheras – 6:00 PM Followed by Dinner",
+          "visible": true,
+          "text": "Jaimala – 5:00 PM\nThe Pines\nPheras – 6:00 PM\nFollowed by Dinner & After Party\nMonal Ballroom",
+          "lines": [
+            "Jaimala – 5:00 PM",
+            "The Pines",
+            "Pheras – 6:00 PM",
+            "Followed by Dinner & After Party",
+            "Monal Ballroom"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 50.0,
+          "lineHeightPx": 60.0,
+          "trackingEm": 0.0,
+          "color": "#566133",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Jaimala – 5:00 PM\nThe Pines\nPheras – 6:00 PM\nFollowed by Dinner & After Party\nMonal Ballroom",
+          "mixed": true,
+          "bbox": [
+            291,
+            557,
+            795,
+            815
+          ],
+          "bboxSize": [
+            504,
+            258
+          ],
+          "anchor": {
+            "x": 542.14,
+            "baselineY": 593.9,
+            "firstLineTopY": 557,
+            "bboxCenterX": 543.0,
+            "centerDeltaX": 0.86
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Jaimala – 5:00 PM",
+              "sizePx": 50.0,
+              "lineHeightPx": 60.0,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Jaimala – 5:00 PM",
+              "mixed": true,
+              "role": "time"
+            },
+            {
+              "index": 1,
+              "text": "The Pines",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.0,
+              "color": "#b54863",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "The Pines",
+              "mixed": false,
+              "role": "venue-name"
+            },
+            {
+              "index": 2,
+              "text": "Pheras – 6:00 PM",
+              "sizePx": 50.0,
+              "lineHeightPx": 75.0,
+              "color": "#566133",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Pheras – 6:00 PM",
+              "mixed": true,
+              "role": "time"
+            },
+            {
+              "index": 3,
+              "text": "Followed by Dinner & After Party",
+              "sizePx": 37.5,
+              "lineHeightPx": 45.83,
+              "color": "#b54863",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Followed by Dinner & After Party",
+              "mixed": false,
+              "role": "time-note"
+            },
+            {
+              "index": 4,
+              "text": "Monal Ballroom",
+              "sizePx": 37.5,
+              "lineHeightPx": 54.17,
+              "color": "#b54863",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Monal Ballroom",
+              "mixed": false,
+              "role": "venue-name"
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Jaimala – ",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": "5",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": ":",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": "00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 0,
+              "text": " PM",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 1,
+              "text": "The Pines",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b54863"
+            },
+            {
+              "line": 2,
+              "text": "Pheras – ",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 2,
+              "text": "6",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 2,
+              "text": ":",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 2,
+              "text": "00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 2,
+              "text": " PM",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 50.0,
+              "renderSizePx": 50.0,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 47.48453,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#566133"
+            },
+            {
+              "line": 3,
+              "text": "Followed by Dinner & After Party",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b54863"
+            },
+            {
+              "line": 4,
+              "text": "Monal Ballroom",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 37.5,
+              "renderSizePx": 37.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 35.6134,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b54863"
+            }
+          ]
+        },
+        {
+          "id": "dress-code",
+          "layerName": "Dress Code: Traditional Indian Elegance ",
+          "layerPath": "/text/Dress Code: Traditional Indian Elegance ",
+          "visible": true,
+          "text": "Dress Code: Traditional Indian Elegance ",
+          "lines": [
+            "Dress Code: Traditional Indian Elegance "
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 41.67,
+          "lineHeightPx": 50.0,
+          "trackingEm": 0.0,
+          "color": "#b54863",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Dress Code: Traditional Indian Elegance ",
+          "mixed": false,
+          "bbox": [
+            212,
+            864,
+            868,
+            907
+          ],
+          "bboxSize": [
+            656,
+            43
+          ],
+          "anchor": {
+            "x": 545.14,
+            "baselineY": 894.9,
+            "firstLineTopY": 864,
+            "bboxCenterX": 540.0,
+            "centerDeltaX": -5.14
+          },
+          "transformScale": {
+            "x": 1.053461,
+            "y": 1.052975
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Dress Code: Traditional Indian Elegance ",
+              "sizePx": 41.67,
+              "lineHeightPx": 50.0,
+              "color": "#b54863",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Dress Code: Traditional Indian Elegance ",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Dress Code: Traditional Indian Elegance ",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 41.67,
+              "renderSizePx": 41.67,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 39.57044,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": true,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#b54863"
+            }
+          ]
+        }
+      ]
+    },
+    "last": {
+      "source": "Last Slide.psd",
+      "blocks": [
+        {
+          "id": "await-line",
+          "layerName": "We eagerly await your presence and blessings as we celebrate th",
+          "layerPath": "/Artboard 1/Group 12/We eagerly await your presence and blessings as we celebrate th",
+          "visible": true,
+          "text": "We eagerly await your presence\nand blessings as we celebrate this\njoyous union.",
+          "lines": [
+            "We eagerly await your presence",
+            "and blessings as we celebrate this",
+            "joyous union."
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 600,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-SemiBold"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 62.5,
+          "lineHeightPx": 75.0,
+          "trackingEm": 0.0,
+          "color": "#494b00",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "We eagerly await your presence\nand blessings as we celebrate this\njoyous union.",
+          "mixed": false,
+          "bbox": [
+            140,
+            337,
+            942,
+            551
+          ],
+          "bboxSize": [
+            802,
+            214
+          ],
+          "anchor": {
+            "x": 540.36,
+            "baselineY": 382.77,
+            "firstLineTopY": 337,
+            "bboxCenterX": 541.0,
+            "centerDeltaX": 0.64
+          },
+          "transformScale": {
+            "x": 0.519747,
+            "y": 0.520017
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "We eagerly await your presence",
+              "sizePx": 62.5,
+              "lineHeightPx": 75.0,
+              "color": "#494b00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "We eagerly await your presence",
+              "mixed": false
+            },
+            {
+              "index": 1,
+              "text": "and blessings as we celebrate this",
+              "sizePx": 62.5,
+              "lineHeightPx": 75.0,
+              "color": "#494b00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "and blessings as we celebrate this",
+              "mixed": false
+            },
+            {
+              "index": 2,
+              "text": "joyous union.",
+              "sizePx": 62.5,
+              "lineHeightPx": 75.0,
+              "color": "#494b00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "joyous union.",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "We eagerly await your presence",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 62.5,
+              "renderSizePx": 62.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 120.18842,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#494b00"
+            },
+            {
+              "line": 1,
+              "text": "and blessings as we celebrate this",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 62.5,
+              "renderSizePx": 62.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 120.18842,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#494b00"
+            },
+            {
+              "line": 2,
+              "text": "joyous union.",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 600,
+              "psdFont": "CormorantGaramond-SemiBold",
+              "sizePx": 62.5,
+              "renderSizePx": 62.5,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 120.18842,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#494b00"
+            }
+          ]
+        },
+        {
+          "id": "rsvp",
+          "layerName": "Rsvp",
+          "layerPath": "/Artboard 1/Group 12/Rsvp",
+          "visible": true,
+          "text": "Rsvp",
+          "lines": [
+            "Rsvp"
+          ],
+          "fontFamily": "Rungkut",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Rungkut"
+          ],
+          "psdFonts": [
+            "Rungkut"
+          ],
+          "substitutedFonts": [],
+          "sizePx": 56.67,
+          "lineHeightPx": 74.88,
+          "trackingEm": 0.0,
+          "color": "#a92a46",
+          "textAlign": "center",
+          "textTransform": "none",
+          "outline": null,
+          "displayText": "Rsvp",
+          "mixed": false,
+          "bbox": [
+            451,
+            608,
+            632,
+            697
+          ],
+          "bboxSize": [
+            181,
+            89
+          ],
+          "anchor": {
+            "x": 547.45,
+            "baselineY": 690.86,
+            "firstLineTopY": 608,
+            "bboxCenterX": 541.5,
+            "centerDeltaX": -5.95
+          },
+          "transformScale": {
+            "x": 1.331342,
+            "y": 1.330097
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Rsvp",
+              "sizePx": 56.67,
+              "lineHeightPx": 74.88,
+              "color": "#a92a46",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "none",
+              "displayText": "Rsvp",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Rsvp",
+              "fontFamily": "Rungkut",
+              "fontWeight": 400,
+              "psdFont": "Rungkut",
+              "sizePx": 56.67,
+              "renderSizePx": 56.67,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 50.12165,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [],
+              "geometrySource": "psd",
+              "textTransform": "none",
+              "ligatures": false,
+              "fauxBold": true,
+              "fauxItalic": false,
+              "color": "#a92a46"
+            }
+          ],
+          "sizeScale": 0.85
+        },
+        {
+          "id": "family",
+          "layerName": "Hari Family",
+          "layerPath": "/Artboard 1/Group 12/Hari Family",
+          "visible": true,
+          "text": "Hari Family",
+          "lines": [
+            "Hari Family"
+          ],
+          "fontFamily": "Cormorant Garamond",
+          "fontWeight": 400,
+          "fontFamilies": [
+            "Cormorant Garamond"
+          ],
+          "psdFonts": [
+            "CormorantGaramond-Medium"
+          ],
+          "substitutedFonts": [
+            "CormorantGaramond-Medium"
+          ],
+          "sizePx": 83.33,
+          "lineHeightPx": 100.0,
+          "trackingEm": 0.0,
+          "color": "#494b00",
+          "textAlign": "center",
+          "textTransform": "uppercase",
+          "outline": null,
+          "displayText": "HARI FAMILY",
+          "mixed": false,
+          "bbox": [
+            282,
+            751,
+            799,
+            805
+          ],
+          "bboxSize": [
+            517,
+            54
+          ],
+          "anchor": {
+            "x": 538.97,
+            "baselineY": 804.53,
+            "firstLineTopY": 751,
+            "bboxCenterX": 540.5,
+            "centerDeltaX": 1.53
+          },
+          "transformScale": {
+            "x": 0.519747,
+            "y": 0.520017
+          },
+          "superscriptFactors": {
+            "size": 0.583,
+            "position": 0.333
+          },
+          "lineStyles": [
+            {
+              "index": 0,
+              "text": "Hari Family",
+              "sizePx": 83.33,
+              "lineHeightPx": 100.0,
+              "color": "#494b00",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 400,
+              "trackingEm": 0.0,
+              "textTransform": "uppercase",
+              "displayText": "HARI FAMILY",
+              "mixed": false
+            }
+          ],
+          "runs": [
+            {
+              "line": 0,
+              "text": "Hari Family",
+              "fontFamily": "Cormorant Garamond",
+              "fontWeight": 400,
+              "psdFont": "CormorantGaramond-Medium",
+              "sizePx": 83.33,
+              "renderSizePx": 83.33,
+              "renderRaisePx": 0.0,
+              "psdFontSize": 160.25122,
+              "trackingEm": 0.0,
+              "letterSpacingPx": 0.0,
+              "baselineShiftPx": 0.0,
+              "superscript": false,
+              "fontFeatures": [
+                "case"
+              ],
+              "geometrySource": "psd",
+              "textTransform": "uppercase",
+              "ligatures": false,
+              "fauxBold": false,
+              "fauxItalic": false,
+              "color": "#494b00"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hiddenLayers": [
+    {
+      "scene": "cover",
+      "id": "date-range",
+      "layerName": "10th – 11th November, 2026",
+      "layerPath": "/logo/10th – 11th November, 2026",
+      "lines": [
+        "10th – 11th",
+        "November, 2026"
+      ],
+      "bbox": [
+        303,
+        395,
+        778,
+        495
+      ],
+      "sizePx": 45.83,
+      "color": "#b52645",
+      "reason": "hidden in the PSD; superseded by the visible split date blocks"
+    }
+  ]
+}
