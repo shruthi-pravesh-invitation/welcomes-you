@@ -1,0 +1,180 @@
+/* last.css — scene 7 of 7. Owned by js/scenes/last.js.
+ *
+ * Everything is scoped to .scene[data-scene="last"]. All lengths are DESIGN px
+ * (1080x1920): the frame is uniformly scaled, so design px are the only unit that
+ * keeps chrome locked to the artwork on every screen.
+ *
+ * Motion lives in JS (js/fx/kit.js). This file places the splash target, the droplets
+ * and the replay control.
+ */
+
+/* ------------------------------------------------------------- splash target */
+/* The fountain cutout is 634x206 and mostly transparent, so the tap gets its own box
+   over the basin. Invisible by design — the water is the only feedback there is. */
+
+.scene[data-scene="last"] .lt-splash {
+  position: absolute;
+  left: var(--x, 0px);
+  top: var(--y, 0px);
+  z-index: 300;
+  width: var(--w, 0px);
+  height: var(--h, 0px);
+  padding: 0;
+  border: 0;
+  border-radius: 40px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation; /* no 300ms double-tap-zoom wait before the splash */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.scene[data-scene="last"] .lt-splash:focus-visible {
+  outline: 4px solid var(--gold-hi, #e8d2a2);
+  outline-offset: -10px;
+}
+
+/* ---------------------------------------------------------------- droplets */
+/* Water thrown off the jet. Geometric light only: a dot and its glow, never a drawn
+   splash. Each one lives for well under a second. */
+
+.scene[data-scene="last"] .lt-drop {
+  position: absolute;
+  left: var(--x, 0px);
+  top: var(--y, 0px);
+  z-index: 205;
+  width: var(--s, 7px);
+  height: var(--s, 7px);
+  margin: calc(var(--s, 7px) / -2) 0 0 calc(var(--s, 7px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #ffffff 0%, rgba(226, 244, 252, 0.85) 52%, rgba(198, 228, 243, 0) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ replay */
+/* The single control on the final page: back to the beginning.
+ *
+ * It is the one thing in this scene that is NOT artwork, so — alone among everything
+ * here — it is measured in CSS px against the device box rather than in design px
+ * against the frame: 48px (over the 44px minimum), bottom-centre, 74px up, which is the
+ * same shelf the nav's own chevron stands on above the dots rail. In design px it would
+ * ride the frame's fit and land on top of that rail on a squat viewport.
+ *
+ * It sits on pale stone and pale lawn, where ivory-on-ivory disappears — so it takes the
+ * dots rail's answer to the same problem: a soft dark plate under an ivory mark, with a
+ * gold ring to tie it back to the invitation.
+ */
+
+.scene[data-scene="last"] .lt-replay {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b, 0px) + 74px);
+  z-index: 460;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px; /* centred without `transform`, which stays free for :active */
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  /* A SOLID PLATE, NOT A BACKDROP BLUR.
+     `backdrop-filter` is the most expensive primitive a compositor has: it forces the
+     whole stacking context behind the element into its own buffer so the blur has
+     something to sample, which on this page means the finale scene. The plate exists to
+     hold an ivory mark legible over pale stone and pale lawn — the blur was never doing
+     that work, the darkness was. Two more points of alpha (0.44 -> 0.52) carry the same
+     contrast with no backdrop root at all. */
+  background: rgba(46, 36, 26, 0.52);
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 210, 162, 0.55),
+    0 4px 14px rgba(46, 36, 26, 0.3);
+  color: var(--ivory, #fbf7ef);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--dur-lg, 700ms) var(--ease-out, ease-out),
+    transform var(--dur-sm, 260ms) var(--ease-out, ease-out);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.scene[data-scene="last"] .lt-replay.is-on {
+  opacity: 1;
+}
+
+.scene[data-scene="last"] .lt-replay svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgba(28, 22, 16, 0.55));
+}
+
+.scene[data-scene="last"] .lt-replay:active {
+  transform: scale(0.92);
+}
+
+.scene[data-scene="last"] .lt-replay:focus-visible {
+  outline: 3px solid var(--gold-hi, #e8d2a2);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ credit */
+/* "Designed by Shagun Studio India" — the studio colophon, in design px so it rides
+   the frame's fit with the invitation copy above it. Sits at y 878 in the band of flat
+   paper between the family line (baseline 804) and the palace roofline (~970).
+
+   Cormorant to match the copy, at a third of the family line's size and a softened
+   olive, so it reads as a colophon rather than as part of the invitation. Underlined
+   because it is a link, per the client's request. The text layer is pointer-events:none
+   as a rule; this one node deliberately takes pointer events back so it is tappable. */
+
+.scene[data-scene="last"] .lt-credit {
+  position: absolute;
+  left: 50%;
+  /* 878 is where the text belongs; the padding below grows the tap target around it,
+     so `top` is pulled up by that padding to leave the glyphs exactly on 878. */
+  top: 850px;
+  padding: 28px 34px;
+  transform: translateX(-50%) translateY(6px);
+  z-index: 455; /* above the art (tops out ~270) and the copy (450), under the fx chrome */
+
+  font-family: "Cormorant Garamond", Cormorant, Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 30px; /* design px -> ~11px at a 390px viewport */
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+
+  color: #6c6d3a; /* the copy's #494b00, lifted toward the paper so it recedes */
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity var(--dur-md, 400ms) var(--ease-out, ease),
+              transform var(--dur-md, 400ms) var(--ease-out, ease),
+              color 160ms ease;
+}
+
+.scene[data-scene="last"] .lt-credit.is-on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.scene[data-scene="last"] .lt-credit:hover,
+.scene[data-scene="last"] .lt-credit:focus-visible {
+  color: #494b00;
+}
+
+.scene[data-scene="last"] .lt-credit:focus-visible {
+  outline: 2px solid var(--gold-hi, #e8d2a2);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
